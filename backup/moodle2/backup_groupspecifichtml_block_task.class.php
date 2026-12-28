@@ -42,7 +42,7 @@ class backup_groupspecifichtml_block_task extends backup_block_task {
     }
 
     public function get_fileareas() {
-        return array(); // No associated fileareas.
+        return ['content', 'specific'];
     }
 
     public function get_configdata_encoded_attributes() {

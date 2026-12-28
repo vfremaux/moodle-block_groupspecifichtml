@@ -41,7 +41,7 @@ class restore_groupspecifichtml_block_task extends restore_block_task {
     }
 
     public function get_fileareas() {
-        return array(); // No associated fileareas.
+        return ['content', 'specific'];
     }
 
     public function get_configdata_encoded_attributes() {
@@ -82,27 +82,36 @@ class restore_groupspecifichtml_block_task extends restore_block_task {
     public function after_restore() {
         global $DB;
 
-        $courseid = $this->get_courseid();
         $blockid = $this->get_blockid();
 
         $configdata = $DB->get_field('block_instances', 'configdata', array('id' => $blockid));
-        $data = unserialize(base64_decode($configdata));
+        if (empty($configdata)) {
+            // Nothing to remap in an unconfigured block.
+            return;
+        }
+        $data = unserialize_object(base64_decode($configdata));
 
         $newdata = new StdClass(); // We need make a new object to avoid group id collisions.
 
-        $newids = array();
-        foreach ($data as $key => $info) {
-            if (preg_match('/text_(\\d+)/', $key, $matches)) {
-                if ($gid > 0) {
-                    $gid = $matches[1];
-                    $newgid = $this->get_mappingid('groups', $gid);
-                    $newkey = 'text_'.$newgid;
-                    $newdata->$newkey = $info;
-                    $newids = $newgid;
-                }
-            } else {
-                // Do not change.
-                $newdata->$key = $info;
+        $newids = [];
+        $groupmap = [];
+        foreach (get_object_vars($data) as $key => $info) {
+            if (!preg_match('/^(text|format)_(\d+)$/', $key, $matches) || $matches[2] == 0) {
+                // Common keys, including the content for ungrouped users (text_0). Do not change.
+                $newdata->{$key} = $info;
+                continue;
+            }
+
+            $newgid = $this->get_mappingid('group', $matches[2]);
+            if (!$newgid) {
+                // The group was not restored. Its content has no target any more.
+                continue;
+            }
+            $groupmap[$matches[2]] = $newgid;
+            $newkey = $matches[1].'_'.$newgid;
+            $newdata->{$newkey} = $info;
+            if ($matches[1] == 'text') {
+                $newids[] = $newgid;
             }
         }
 
@@ -110,5 +119,33 @@ class restore_groupspecifichtml_block_task extends restore_block_task {
 
         $configdata = base64_encode(serialize($newdata));
         $DB->set_field('block_instances', 'configdata', $configdata, array('id' => $blockid));
+
+        $this->remap_specific_files($groupmap);
+    }
+
+    /**
+     * Files have been restored with the ids of the original groups. Bind them to the restored groups.
+     *
+     * @param array $groupmap the new group ids, keyed by original group id. Files of other groups are deleted.
+     */
+    protected function remap_specific_files(array $groupmap) {
+        $fs = get_file_storage();
+        $contextid = $this->get_contextid();
+        $component = 'block_groupspecifichtml';
+
+        // Use an intermediate area, as original and new ids may overlap.
+        foreach ($fs->get_area_files($contextid, $component, 'specific', false, 'id', false) as $file) {
+            $oldid = $file->get_itemid();
+            if ($oldid == 0 || !empty($groupmap[$oldid])) {
+                $newid = ($oldid == 0) ? 0 : $groupmap[$oldid];
+                $fs->create_file_from_storedfile(['filearea' => 'specifictmp', 'itemid' => $newid], $file);
+            }
+        }
+        $fs->delete_area_files($contextid, $component, 'specific');
+
+        foreach ($fs->get_area_files($contextid, $component, 'specifictmp', false, 'id', false) as $file) {
+            $fs->create_file_from_storedfile(['filearea' => 'specific'], $file);
+        }
+        $fs->delete_area_files($contextid, $component, 'specifictmp');
     }
 }

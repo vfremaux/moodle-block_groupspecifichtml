@@ -99,9 +99,10 @@ class block_groupspecifichtml extends block_base {
                 if (isset($this->config->$formatkey)) {
                     $format = $this->config->$formatkey;
                 }
-                // Rewrite url.
+                // Rewrite url. The common content and the specific ones have distinct file areas.
+                [$filearea, $itemid] = $this->get_file_location($tk);
                 $this->config->$tk = file_rewrite_pluginfile_urls($this->config->$tk, 'pluginfile.php',
-                        $this->context->id, 'block_groupspecifichtml', 'content', null);
+                        $this->context->id, 'block_groupspecifichtml', $filearea, $itemid);
                 /*
                  * Default to FORMAT_HTML which is what will have been used before the
                  * editor was properly implemented for the block.
@@ -124,6 +125,19 @@ class block_groupspecifichtml extends block_base {
     }
 
     /**
+     * Get where the files of a content are stored.
+     *
+     * @param string $textkey the configuration key of the content, "text_all" or "text_<id>".
+     * @return array the file area, and the item id or null for the common content.
+     */
+    protected function get_file_location($textkey) {
+        if ($textkey == 'text_all') {
+            return ['content', null];
+        }
+        return ['specific', (int)str_replace('text_', '', $textkey)];
+    }
+
+    /**
      * Serialize and store config data
      */
     public function instance_config_save($data, $nolongerused = false) {
@@ -132,11 +146,11 @@ class block_groupspecifichtml extends block_base {
         $config = clone($data);
         // Move embedded files into a proper filearea and adjust HTML links to match
         $config->text_all = file_save_draft_area_files($data->text_all['itemid'], $this->context->id,
-                'block_groupspecificthtml', 'content', 0, array('subdirs' => true), $data->text_all['text']);
+                'block_groupspecifichtml', 'content', 0, array('subdirs' => true), $data->text_all['text']);
         $config->format_all = $data->text_all['format'];
 
-        $config->text_0 = file_save_draft_area_files($data->text_all['itemid'], $this->context->id,
-                'block_groupspecificthtml', 'content', 0, array('subdirs' => true), $data->text_0['text']);
+        $config->text_0 = file_save_draft_area_files($data->text_0['itemid'], $this->context->id,
+                'block_groupspecifichtml', 'specific', 0, array('subdirs' => true), $data->text_0['text']);
         $config->format_0 = $data->text_0['format'];
 
         $groups = groups_get_all_groups($COURSE->id);
@@ -145,7 +159,7 @@ class block_groupspecifichtml extends block_base {
                 $textkey = 'text_'.$g->id;
                 $formatkey = 'format_'.$g->id;
                 $config->{$textkey} = file_save_draft_area_files($data->{$textkey}['itemid'], $this->context->id,
-                        'block_groupspecificthtml', 'content', 0,
+                        'block_groupspecifichtml', 'specific', $g->id,
                                 array('subdirs' => true), $data->{$textkey}['text']);
                 $config->{$formatkey} = $data->{$textkey}['format'];
             }

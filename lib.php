@@ -37,16 +37,18 @@ function block_groupspecifichtml_pluginfile($course, $birecordorcm, $context, $f
 
     require_course_login($course);
 
-    if ($filearea !== 'content') {
+    if (!in_array($filearea, ['content', 'specific'])) {
         send_file_not_found();
     }
 
     $fs = get_file_storage();
 
+    // Specific contents have their own files, indexed by the id of the group (0 when there is none).
+    $itemid = ($filearea == 'specific') ? (int)array_shift($args) : 0;
     $filename = array_pop($args);
     $filepath = $args ? '/'.implode('/', $args).'/' : '/';
 
-    if (!($file = $fs->get_file($context->id, 'block_groupspecifichtml', 'content', 0, $filepath, $filename)) ||
+    if (!($file = $fs->get_file($context->id, 'block_groupspecifichtml', $filearea, $itemid, $filepath, $filename)) ||
             $file->is_directory()) {
         send_file_not_found();
     }
@@ -64,7 +66,7 @@ function block_groupspecifichtml_pluginfile($course, $birecordorcm, $context, $f
         $forcedownload = true;
     }
 
-    session_get_instance()->write_close();
+    \core\session\manager::write_close();
     send_stored_file($file, 60 * 60, 0, $forcedownload);
 }
 
@@ -80,26 +82,12 @@ function block_groupspecifichtml_global_db_replace($search, $replace) {
     $instances = $DB->get_recordset('block_instances', array('blockname' => 'groupspecifichtml'));
     foreach ($instances as $instance) {
         // TODO: intentionally hardcoded until MDL-26800 is fixed.
-        $config = unserialize(base64_decode($instance->configdata));
+        $config = unserialize_object(base64_decode($instance->configdata));
         $commit = false;
-        if (isset($config->text_all) and is_string($config->text_all)) {
-            $commit = true;
-            $config->text_all = str_replace($search, $replace, $config->text_all);
-        }
-
-        if (isset($config->text_0) and is_string($config->text_0)) {
-            $commit = true;
-            $config->text_0 = str_replace($search, $replace, $config->text_0);
-        }
-
-        $groups = groups_get_all_groups($isntance->courseid);
-        if (!empty($groups)) {
-            foreach ($groups as $g) {
-                $textvar = 'text_'.$g->id;
-                if (isset($config->{$textvar}) and is_string($config->{$textvar})) {
-                    $commit = true;
-                    $config->{$textvar} = str_replace($search, $replace, $config->{$textvar});
-                }
+        foreach (get_object_vars($config) as $key => $value) {
+            if (preg_match('/^text_(all|\d+)$/', $key) && is_string($value)) {
+                $commit = true;
+                $config->{$key} = str_replace($search, $replace, $value);
             }
         }
 

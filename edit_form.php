@@ -92,7 +92,7 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
                 $currenttext = $text0;
             }
             $defaults->config_text_0['text'] = file_prepare_draft_area($draftideditor, $this->block->context->id,
-                    'block_groupspecifichtml', 'content', 0, array('subdirs' => true), $currenttext);
+                    'block_groupspecifichtml', 'specific', 0, array('subdirs' => true), $currenttext);
             $defaults->config_text_0['itemid'] = $draftideditor;
             $defaults->config_text_0['format'] = @$this->block->config->format;
 
@@ -109,8 +109,8 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
                         $currenttext = $$textvar;
                     }
                     $defaults->{$configtextvar}['text'] = file_prepare_draft_area($draftideditor,
-                            $this->block->context->id, 'block_groupspecifichtml', 'content',
-                                    0, array('subdirs' => true), $currenttext);
+                            $this->block->context->id, 'block_groupspecifichtml', 'specific',
+                                    $g->id, array('subdirs' => true), $currenttext);
                     $defaults->{$configtextvar}['itemid'] = $draftideditor;
                     $defaults->{$configtextvar}['format'] = @$this->block->config->format;
                 }
