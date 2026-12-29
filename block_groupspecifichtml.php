@@ -17,33 +17,60 @@
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 /**
- * @package   block_group_network
- * @category  blocks
+ * Main class of the block_groupspecifichtml plugin.
+ *
+ * @package   block_groupspecifichtml
  * @author    Valery Fremaux (valery.fremaux@gmail.com)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL
+ * @copyright 2012 Valery Fremaux (valery.fremaux@gmail.com)
  */
 
+/**
+ * Block groupspecifichtml class.
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ */
 class block_groupspecifichtml extends block_base {
 
+    /**
+     * Standard initialization.
+     */
     public function init() {
         $this->title = get_string('pluginname', 'block_groupspecifichtml');
     }
 
+    /**
+     * Where the block can be added.
+     * @return array
+     */
     public function applicable_formats() {
-        return array('all' => false, 'course' => true, 'admin' => false, 'my' => false);
+        return ['all' => false, 'course' => true, 'admin' => false, 'my' => false];
     }
 
+    /**
+     * Instance specialization.
+     */
     public function specialization() {
         $defaulttitle = format_string(get_string('newhtmlblock', 'block_groupspecifichtml'));
         $this->title = isset($this->config->title) ? format_string($this->config->title) : $defaulttitle;
     }
 
+    /**
+     * Tells if several instances are allowed on a page.
+     * @return bool
+     */
     public function instance_allow_multiple() {
         return true;
     }
 
+    /**
+     * Block content.
+     * @return mixed
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     */
     public function get_content() {
         global $COURSE, $CFG, $USER;
 
@@ -86,7 +113,7 @@ class block_groupspecifichtml extends block_base {
             $gid = $uniquegroup;
         }
 
-        $textkeys = array('text_all');
+        $textkeys = ['text_all'];
         if (!empty($coursegroups)) {
             $textkeys[] = 'text_'.$gid;
         }
@@ -141,16 +168,16 @@ class block_groupspecifichtml extends block_base {
      * Serialize and store config data
      */
     public function instance_config_save($data, $nolongerused = false) {
-        global $DB, $COURSE;
+        global $COURSE;
 
         $config = clone($data);
-        // Move embedded files into a proper filearea and adjust HTML links to match
+        // Move embedded files into a proper filearea and adjust HTML links to match.
         $config->text_all = file_save_draft_area_files($data->text_all['itemid'], $this->context->id,
-                'block_groupspecifichtml', 'content', 0, array('subdirs' => true), $data->text_all['text']);
+                'block_groupspecifichtml', 'content', 0, ['subdirs' => true], $data->text_all['text']);
         $config->format_all = $data->text_all['format'];
 
         $config->text_0 = file_save_draft_area_files($data->text_0['itemid'], $this->context->id,
-                'block_groupspecifichtml', 'specific', 0, array('subdirs' => true), $data->text_0['text']);
+                'block_groupspecifichtml', 'specific', 0, ['subdirs' => true], $data->text_0['text']);
         $config->format_0 = $data->text_0['format'];
 
         $groups = groups_get_all_groups($COURSE->id);
@@ -160,7 +187,7 @@ class block_groupspecifichtml extends block_base {
                 $formatkey = 'format_'.$g->id;
                 $config->{$textkey} = file_save_draft_area_files($data->{$textkey}['itemid'], $this->context->id,
                         'block_groupspecifichtml', 'specific', $g->id,
-                                array('subdirs' => true), $data->{$textkey}['text']);
+                                ['subdirs' => true], $data->{$textkey}['text']);
                 $config->{$formatkey} = $data->{$textkey}['format'];
             }
         }
@@ -168,14 +195,21 @@ class block_groupspecifichtml extends block_base {
         parent::instance_config_save($config, $nolongerused);
     }
 
+    /**
+     * Instance delete.
+     * @return bool
+     */
     public function instance_delete() {
-        global $DB;
 
         $fs = get_file_storage();
         $fs->delete_area_files($this->context->id, 'block_groupspecifichtml');
         return true;
     }
 
+    /**
+     * Content is trusted.
+     * @return bool
+     */
     public function content_is_trusted() {
         global $SCRIPT;
 
@@ -209,6 +243,10 @@ class block_groupspecifichtml extends block_base {
 
     /*
      * Hide the title bar when none set..
+     */
+    /**
+     * Hide header.
+     * @return mixed
      */
     public function hide_header() {
         return empty($this->config->title);

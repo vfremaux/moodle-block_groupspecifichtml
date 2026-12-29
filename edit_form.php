@@ -17,6 +17,7 @@
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 /**
  * Form for editing HTML block instances.
@@ -24,11 +25,17 @@
  * @package   block_groupspecifichtml
  * @copyright 2012 Valery Fremaux (valery.fremaux@gmail.com)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @version   Moodle 2.x
  */
 
+/**
+ * Block groupspecifichtml edit form class.
+ */
 class block_groupspecifichtml_edit_form extends block_edit_form {
 
+    /**
+     * Specific definition.
+     * @param mixed $mform
+     */
     protected function specific_definition($mform) {
         global $COURSE;
 
@@ -38,7 +45,7 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
         $mform->addElement('text', 'config_title', get_string('configtitle', 'block_groupspecifichtml'));
         $mform->setType('config_title', PARAM_MULTILANG);
 
-        $editoroptions = array('maxfiles' => EDITOR_UNLIMITED_FILES, 'noclean' => true, 'context' => $this->block->context);
+        $editoroptions = ['maxfiles' => EDITOR_UNLIMITED_FILES, 'noclean' => true, 'context' => $this->block->context];
         $label = get_string('configcontentforall', 'block_groupspecifichtml');
         $mform->addElement('editor', 'config_text_all', $label, null, $editoroptions);
         $mform->setType('config_text_all', PARAM_RAW); // XSS is prevented when printing the block contents and serving files.
@@ -48,12 +55,13 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
         $mform->setType('config_text_0', PARAM_RAW); // XSS is prevented when printing the block contents and serving files.
 
         $groups = groups_get_all_groups($COURSE->id);
-        $gids = array();
+        $gids = [];
         if (!empty($groups)) {
             foreach ($groups as $g) {
                 $label = get_string('configcontent', 'block_groupspecifichtml', $g->name);
                 $mform->addElement('editor', 'config_text_'.$g->id, $label, null, $editoroptions);
-                $mform->setType('config_text_'.$g->id, PARAM_RAW); // XSS is prevented when printing the block contents and serving files.
+                // XSS is prevented when printing the block contents and serving files.
+                $mform->setType('config_text_'.$g->id, PARAM_RAW);
                 $gids[] = $g->id;
             }
         }
@@ -64,6 +72,15 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
 
     }
 
+    /**
+     * Set data.
+     * @param array $defaults
+     * @param array $files
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     */
     public function set_data($defaults, &$files = null) {
         global $COURSE;
 
@@ -79,7 +96,7 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
                 $currenttext = $textall;
             }
             $defaults->config_text_all['text'] = file_prepare_draft_area($draftideditor, $this->block->context->id,
-                    'block_groupspecifichtml', 'content', 0, array('subdirs' => true), $currenttext);
+                    'block_groupspecifichtml', 'content', 0, ['subdirs' => true], $currenttext);
             $defaults->config_text_all['itemid'] = $draftideditor;
             $defaults->config_text_all['format'] = @$this->block->config->format;
 
@@ -92,7 +109,7 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
                 $currenttext = $text0;
             }
             $defaults->config_text_0['text'] = file_prepare_draft_area($draftideditor, $this->block->context->id,
-                    'block_groupspecifichtml', 'specific', 0, array('subdirs' => true), $currenttext);
+                    'block_groupspecifichtml', 'specific', 0, ['subdirs' => true], $currenttext);
             $defaults->config_text_0['itemid'] = $draftideditor;
             $defaults->config_text_0['format'] = @$this->block->config->format;
 
@@ -110,7 +127,7 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
                     }
                     $defaults->{$configtextvar}['text'] = file_prepare_draft_area($draftideditor,
                             $this->block->context->id, 'block_groupspecifichtml', 'specific',
-                                    $g->id, array('subdirs' => true), $currenttext);
+                                    $g->id, ['subdirs' => true], $currenttext);
                     $defaults->{$configtextvar}['itemid'] = $draftideditor;
                     $defaults->{$configtextvar}['format'] = @$this->block->config->format;
                 }
@@ -145,7 +162,7 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
         }
         parent::set_data($defaults);
 
-        // restore $text
+        // Restore $text.
         if (!isset($this->block->config)) {
             $this->block->config = new StdClass();
         }

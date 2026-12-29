@@ -15,6 +15,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Language strings of the block_groupspecifichtml plugin.
+ *
  * @package   block_groupspecifichtml
  * @copyright 2015 Valery Fremaux
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -24,17 +26,13 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-$string['groupspecifichtml:addinstance'] = 'Can add an instance';
-
-// Privacy.
-$string['privacy:metadata'] = 'The Group Specific HTML block does not directly store any personal data about any user.';
-
 $string['blockname'] = 'HTML (per group)';
-$string['pluginname'] = 'HTML (per group)';
-$string['newhtmlblock'] = 'New Group Html Block';
-$string['leaveblanktohide'] = 'Leave blank to hide';
-$string['configtitle'] = 'Visible title of the block';
 $string['configcontent'] = 'Block content for group : {$a}';
 $string['configcontentforall'] = 'Block content for all groups';
 $string['configcontentforany'] = 'Bloc content for ungrouped';
-
+$string['configtitle'] = 'Visible title of the block';
+$string['groupspecifichtml:addinstance'] = 'Can add an instance';
+$string['leaveblanktohide'] = 'Leave blank to hide';
+$string['newhtmlblock'] = 'New Group Html Block';
+$string['pluginname'] = 'HTML (per group)';
+$string['privacy:metadata'] = 'The Group Specific HTML block does not directly store any personal data about any user.';

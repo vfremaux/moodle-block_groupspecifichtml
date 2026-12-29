@@ -22,14 +22,20 @@
  * Form for editing HTML block instances.
  *
  * @package   block_groupspecifichtml
- * @category  blocks
  * @copyright 2012 Valery Fremaux (valery.fremaux@gmail.com)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @version   Moodle 2.x
  */
 
+/**
+ * Block groupspecifichtml pluginfile.
+ * @param object $course
+ * @param mixed $birecordorcm
+ * @param string $context
+ * @param mixed $filearea
+ * @param array $args
+ * @param mixed $forcedownload
+ */
 function block_groupspecifichtml_pluginfile($course, $birecordorcm, $context, $filearea, $args, $forcedownload) {
-    global $SCRIPT;
 
     if ($context->contextlevel != CONTEXT_BLOCK) {
         send_file_not_found();
@@ -79,7 +85,7 @@ function block_groupspecifichtml_pluginfile($course, $birecordorcm, $context, $f
 function block_groupspecifichtml_global_db_replace($search, $replace) {
     global $DB;
 
-    $instances = $DB->get_recordset('block_instances', array('blockname' => 'groupspecifichtml'));
+    $instances = $DB->get_recordset('block_instances', ['blockname' => 'groupspecifichtml']);
     foreach ($instances as $instance) {
         // TODO: intentionally hardcoded until MDL-26800 is fixed.
         $config = unserialize_object(base64_decode($instance->configdata));
@@ -92,7 +98,7 @@ function block_groupspecifichtml_global_db_replace($search, $replace) {
         }
 
         if ($commit) {
-            $DB->set_field('block_instances', 'configdata', base64_encode(serialize($config)), array('id' => $instance->id));
+            $DB->set_field('block_instances', 'configdata', base64_encode(serialize($config)), ['id' => $instance->id]);
         }
     }
     $instances->close();

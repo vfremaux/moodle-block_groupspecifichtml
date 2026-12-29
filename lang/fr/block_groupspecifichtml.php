@@ -15,6 +15,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Language strings of the block_groupspecifichtml plugin.
+ *
  * @package   block_groupspecifichtml
  * @copyright 2015 Valery Fremaux
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -24,16 +26,13 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-$string['groupspecifichtml:addinstance'] = 'Ajouter une instance au cours';
-
-// Privacy.
-$string['privacy:metadata'] = 'Le bloc HTML (par groupe) ne détient directement aucune donnée relative aux utilisateurs.';
-
 $string['blockname'] = 'HTML (par groupe)';
-$string['pluginname'] = 'HTML (par groupe)';
-$string['newhtmlblock'] = 'Nouveau bloc Html de groupe';
-$string['leaveblanktohide'] = 'Laisser vide pour cacher';
-$string['configtitle'] = 'Titre visible du bloc';
 $string['configcontent'] = 'Contenu pour le groupe : {$a}';
 $string['configcontentforall'] = 'Contenu pour tous les groupes';
 $string['configcontentforany'] = 'Contenu pour les hors groupes';
+$string['configtitle'] = 'Titre visible du bloc';
+$string['groupspecifichtml:addinstance'] = 'Ajouter une instance au cours';
+$string['leaveblanktohide'] = 'Laisser vide pour cacher';
+$string['newhtmlblock'] = 'Nouveau bloc Html de groupe';
+$string['pluginname'] = 'HTML (par groupe)';
+$string['privacy:metadata'] = 'Le bloc HTML (par groupe) ne détient directement aucune donnée relative aux utilisateurs.';

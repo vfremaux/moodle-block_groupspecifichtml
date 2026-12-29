@@ -34,3 +34,8 @@ Fix: the embedded files are now stored in the right file area and can be served 
 processes all the contents of the block.
 Fix: each content now has its own files, so that saving a content no longer deletes the images of the others.
 The embedded files are now included in the course backups, and restored with their content.
+
+=============== 2025042900 (X.X.0003) :
+
+Coding style: phpcs and phpmd fixes (docblocks, short arrays, language strings order, unused variables...). No
+functional change.

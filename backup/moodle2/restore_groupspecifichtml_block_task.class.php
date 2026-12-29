@@ -17,10 +17,12 @@
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 /**
+ * Restore groupspecifichtml block task of the block_groupspecifichtml plugin.
+ *
  * @package     block_groupspecifichtml
- * @category    blocks
  * @subpackage  backup-moodle2
  * @copyright 2003 onwards Eloy Lafuente (stronk7) {@link http://stronk7.com}
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -31,29 +33,52 @@
  * (has own DB structures to backup)
  *
  * TODO: Finish phpdocs
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class restore_groupspecifichtml_block_task extends restore_block_task {
 
+    /**
+     * Define my settings.
+     */
     protected function define_my_settings() {
     }
 
+    /**
+     * Define my steps.
+     */
     protected function define_my_steps() {
     }
 
+    /**
+     * Get fileareas.
+     * @return array
+     */
     public function get_fileareas() {
         return ['content', 'specific'];
     }
 
+    /**
+     * Get configdata encoded attributes.
+     * @return array
+     */
     public function get_configdata_encoded_attributes() {
-        return array(); // We need to encode some attrs in configdata.
+        return []; // We need to encode some attrs in configdata.
     }
 
-    static public function define_decode_contents() {
-        return array();
+    /**
+     * Define decode contents.
+     * @return array
+     */
+    public static function define_decode_contents() {
+        return [];
     }
 
-    static public function define_decode_rules() {
-        return array();
+    /**
+     * Define decode rules.
+     * @return array
+     */
+    public static function define_decode_rules() {
+        return [];
     }
 
     /**
@@ -84,7 +109,7 @@ class restore_groupspecifichtml_block_task extends restore_block_task {
 
         $blockid = $this->get_blockid();
 
-        $configdata = $DB->get_field('block_instances', 'configdata', array('id' => $blockid));
+        $configdata = $DB->get_field('block_instances', 'configdata', ['id' => $blockid]);
         if (empty($configdata)) {
             // Nothing to remap in an unconfigured block.
             return;
@@ -118,7 +143,7 @@ class restore_groupspecifichtml_block_task extends restore_block_task {
         $newdata->textids = implode(',', $newids);
 
         $configdata = base64_encode(serialize($newdata));
-        $DB->set_field('block_instances', 'configdata', $configdata, array('id' => $blockid));
+        $DB->set_field('block_instances', 'configdata', $configdata, ['id' => $blockid]);
 
         $this->remap_specific_files($groupmap);
     }
