@@ -36,7 +36,6 @@
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class restore_groupspecifichtml_block_task extends restore_block_task {
-
     /**
      * Define my settings.
      */

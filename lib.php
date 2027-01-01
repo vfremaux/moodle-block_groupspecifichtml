@@ -54,8 +54,10 @@ function block_groupspecifichtml_pluginfile($course, $birecordorcm, $context, $f
     $filename = array_pop($args);
     $filepath = $args ? '/'.implode('/', $args).'/' : '/';
 
-    if (!($file = $fs->get_file($context->id, 'block_groupspecifichtml', $filearea, $itemid, $filepath, $filename)) ||
-            $file->is_directory()) {
+    if (
+        !($file = $fs->get_file($context->id, 'block_groupspecifichtml', $filearea, $itemid, $filepath, $filename)) ||
+            $file->is_directory()
+    ) {
         send_file_not_found();
     }
 

@@ -31,7 +31,6 @@
  * Block groupspecifichtml edit form class.
  */
 class block_groupspecifichtml_edit_form extends block_edit_form {
-
     /**
      * Specific definition.
      * @param mixed $mform
@@ -69,7 +68,6 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
         $mform->addElement('hidden', 'config_textids');
         $mform->setType('config_textids', PARAM_TEXT);
         $mform->setDefault('config_textids', implode(',', $gids));
-
     }
 
     /**
@@ -86,7 +84,6 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
 
         $groups = groups_get_all_groups($COURSE->id);
         if (!empty($this->block->config) && is_object($this->block->config)) {
-
             // Draft file handling for all.
             $textall = $this->block->config->text_all;
             $draftideditor = file_get_submitted_draft_itemid('config_text_all');
@@ -95,8 +92,15 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
             } else {
                 $currenttext = $textall;
             }
-            $defaults->config_text_all['text'] = file_prepare_draft_area($draftideditor, $this->block->context->id,
-                    'block_groupspecifichtml', 'content', 0, ['subdirs' => true], $currenttext);
+            $defaults->config_text_all['text'] = file_prepare_draft_area(
+                $draftideditor,
+                $this->block->context->id,
+                'block_groupspecifichtml',
+                'content',
+                0,
+                ['subdirs' => true],
+                $currenttext
+            );
             $defaults->config_text_all['itemid'] = $draftideditor;
             $defaults->config_text_all['format'] = @$this->block->config->format;
 
@@ -108,8 +112,15 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
             } else {
                 $currenttext = $text0;
             }
-            $defaults->config_text_0['text'] = file_prepare_draft_area($draftideditor, $this->block->context->id,
-                    'block_groupspecifichtml', 'specific', 0, ['subdirs' => true], $currenttext);
+            $defaults->config_text_0['text'] = file_prepare_draft_area(
+                $draftideditor,
+                $this->block->context->id,
+                'block_groupspecifichtml',
+                'specific',
+                0,
+                ['subdirs' => true],
+                $currenttext
+            );
             $defaults->config_text_0['itemid'] = $draftideditor;
             $defaults->config_text_0['format'] = @$this->block->config->format;
 
@@ -125,9 +136,15 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
                     } else {
                         $currenttext = $$textvar;
                     }
-                    $defaults->{$configtextvar}['text'] = file_prepare_draft_area($draftideditor,
-                            $this->block->context->id, 'block_groupspecifichtml', 'specific',
-                                    $g->id, ['subdirs' => true], $currenttext);
+                    $defaults->{$configtextvar}['text'] = file_prepare_draft_area(
+                        $draftideditor,
+                        $this->block->context->id,
+                        'block_groupspecifichtml',
+                        'specific',
+                        $g->id,
+                        ['subdirs' => true],
+                        $currenttext
+                    );
                     $defaults->{$configtextvar}['itemid'] = $draftideditor;
                     $defaults->{$configtextvar}['format'] = @$this->block->config->format;
                 }
@@ -179,6 +196,5 @@ class block_groupspecifichtml_edit_form extends block_edit_form {
             // Reset the preserved title.
             $this->block->config->title = $title;
         }
-
     }
 }
